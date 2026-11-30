@@ -7,9 +7,9 @@ const CONFIG = {
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFveWZneHFzc3dsenBpcmlpZHd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEzMzUzMTIsImV4cCI6MjEwNjkxMTMxMn0.Ml2Qpfd3ct6du_QdV5CfSFvHCAuIil0xo8r84wEPHiw",
 
   // ============ API KEYS ============
-  GEMINI_API_KEY: "AQ.Ab8RN6JmubjqgApHOaHJfmSz4x13IdgG7keieh7mJ3D4m_MmfA",
+  GEMINI_API_KEY: "AQ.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",
   GROQ_API_KEY: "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",
-  ELEVENLABS_API_KEY: "sk_78da1fb7bc247f4509c4405b5f2c7c0b83ca1e517ffb96cd",
+  ELEVENLABS_API_KEY: "sk_3432fa9a88a62b7f7883571265b942d5ce941c721f3f95e9",
 
   // ============ GEMINI (ya no lo usa Luci; se conserva por si lo necesitas) ============
   MODELO_GEMINI: "gemini-3.5-flash-lite",
