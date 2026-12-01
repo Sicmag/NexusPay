@@ -1,5 +1,5 @@
 // js/loader.js
-// Pantalla de carga con logo FinNex
+// Pantalla de carga con logo NexusPay
 
 (function() {
   'use strict';
