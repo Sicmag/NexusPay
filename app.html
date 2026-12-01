@@ -6,37 +6,50 @@
   <title>FINNEX - Tu banco digital</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=35">
+  <link rel="stylesheet" href="styles.css?v=45">
+  <!-- Menú lateral con el nuevo diseño (debe ir después de styles.css) -->
+  <link rel="stylesheet" href="sidebar.css?v=1">
+  <!-- Tarjeta "Acciones rápidas" del dashboard -->
+  <link rel="stylesheet" href="quick-actions.css?v=1">
+  <link rel="stylesheet" href="fin-modules.css?v=1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  
+  <!-- Luci: botones de voz del chat -->
   <style>
-    /* Estilos rápidos para el grid de servicios */
-    .servicios-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-    .servicio-item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px; background: var(--white); border: 2px solid var(--bone); border-radius: 12px; cursor: pointer; transition: all 0.2s ease; }
-    .servicio-item:hover { border-color: var(--wine); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(106, 13, 46, 0.1); }
-    .servicio-item.selected { border-color: var(--wine); background: rgba(106, 13, 46, 0.05); }
-    .servicio-logo { width: 48px; height: 48px; border-radius: 50%; object-fit: contain; background: var(--white); padding: 4px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
-    .servicio-logo-fallback { width: 48px; height: 48px; border-radius: 50%; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
-    .servicio-item span { font-size: 12px; font-weight: 700; color: var(--text); }
-    @media (max-width: 400px) { .servicios-grid { grid-template-columns: repeat(2, 1fr); } }
-    
-    .support-fab { position: fixed; bottom: 24px; left: 24px; width: 56px; height: 56px; background: #25D366; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4); z-index: 1000; transition: transform 0.2s; }
-    .support-fab:hover { transform: scale(1.1); }
-    /* Luci: botones de voz del chat */
     .chat-voice-toggle { background: transparent; border: none; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; padding: 6px; border-radius: 50%; opacity: .8; transition: opacity .2s, background .2s; }
     .chat-voice-toggle:hover, .chat-voice-toggle.activa { opacity: 1; background: rgba(255,255,255,0.18); }
-    .chat-mic { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--bone, #ddd); background: var(--white, #fff); font-size: 18px; line-height: 1; cursor: pointer; transition: all .2s; }
+    .chat-mic { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(128,128,128,.35); background: rgba(128,128,128,.12); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; transition: all .2s; }
     .chat-mic:hover { transform: scale(1.06); }
     .chat-mic.escuchando { background: #e74c3c; border-color: #e74c3c; animation: luciMicPulse 1.2s infinite; }
     @keyframes luciMicPulse { 0% { box-shadow: 0 0 0 0 rgba(231,76,60,.45); } 70% { box-shadow: 0 0 0 12px rgba(231,76,60,0); } 100% { box-shadow: 0 0 0 0 rgba(231,76,60,0); } }
   </style>
 </head>
-<body class="app-body dark-mode-off">
+<!-- dark-mode = el look de la imagen (vino + dorado). Quítalo para arrancar en claro. -->
+<body class="app-body dark-mode">
+  <a class="fin-skip-link" href="#pageContent">Saltar al contenido principal</a>
+  <div id="finA11yLive" class="fin-sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- PANTALLA DE CARGA (TRANSICIÓN) -->
+  <!-- ICONOS DEL MENÚ (sprite SVG de línea; se usan con <svg class="ico"><use href="#i-..."/></svg>) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H15v-6.5H9v6.5H4.5A1.5 1.5 0 0 1 3 20z"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></symbol>
+      <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></symbol>
+      <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M3 8h17"/><path d="m16 4 4 4-4 4"/><path d="M21 16H4"/><path d="m8 12-4 4 4 4"/></symbol>
+      <symbol id="i-pay" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></symbol>
+      <symbol id="i-savings" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+      <symbol id="i-credit" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- PANTALLA DE CARGA -->
   <div id="pantallaCarga" class="loader-overlay">
     <div class="loader-content">
       <img src="robot.png" alt="Luci" class="loader-robot">
@@ -46,93 +59,150 @@
     </div>
   </div>
 
-  <!-- SONIDO DE APP -->
+  <!-- SONIDO -->
   <audio id="sonidoApp" src="https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3" preload="auto"></audio>
 
   <!-- SIDEBAR -->
   <aside class="app-sidebar" id="appSidebar">
-    <div class="sidebar-header" style="display: flex; align-items: center; gap: 12px; padding: 24px;">
-      <img src="logo.png" alt="FINNEX Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: cover;">
-      <a href="app.html" class="logo-text" style="font-size: 20px; text-decoration: none; margin: 0;">FINNEX</a>
+    <div class="sidebar-header">
+      <img src="logo.png" alt="FINNEX">
+      <a href="app.html" class="logo-text">FINNEX</a>
+      <span class="logo-tagline"></span>
     </div>
 
-    <div class="sidebar-menu">
+    <nav class="sidebar-menu">
+
+      <!-- Menú persona natural -->
       <div id="menuNaturalSidebar" style="display:none;">
-        <button class="sidebar-link active" data-page="dashboard" onclick="navegarA('dashboard')"><span class="icon">🏠</span> Dashboard</button>
-        <button class="sidebar-link" data-page="flowpay" onclick="navegarA('flowpay')"><span class="icon">💸</span> NEXA (Ahorros)</button>
-        <button class="sidebar-link" data-page="flowcard" onclick="navegarA('flowcard')"><span class="icon">💳</span> Tarjeta FNX</button>
-        <button class="sidebar-link" data-page="flowinvest" onclick="navegarA('flowinvest')"><span class="icon">📈</span> NEXO (CDT)</button>
-        <button class="sidebar-link" data-page="nexusbox" onclick="navegarA('nexusbox')"><span class="icon">🎁</span> Cajitas FNX</button>
-        <button class="sidebar-link" data-page="flowsave" onclick="navegarA('flowsave')"><span class="icon">🏦</span> VELA / NEXT</button>
-        <button class="sidebar-link" data-page="flowshield" onclick="navegarA('flowshield')"><span class="icon">🛡️</span> FIN-SAFE</button>
-        <button class="sidebar-link" data-page="creditos" onclick="navegarA('creditos')"><span class="icon">💳</span> Crédito Personal</button>
-        <button class="sidebar-link" data-page="simulador" onclick="navegarA('simulador')"><span class="icon">🧮</span> Simulador</button>
+        <button class="sidebar-link active" data-page="dashboard" onclick="navegarA('dashboard')"><span class="icon"><svg class="ico fill-active"><use href="#i-home"/></svg></span> Inicio</button>
+        <button class="sidebar-link" data-page="flowpay" onclick="navegarA('flowpay')"><span class="icon"><svg class="ico"><use href="#i-wallet"/></svg></span> Mis cuentas</button>
+        <button class="sidebar-link" data-page="flowcard" onclick="navegarA('flowcard')"><span class="icon"><svg class="ico"><use href="#i-card"/></svg></span> Tarjetas</button>
+        <button class="sidebar-link" data-page="transferencias" onclick="navegarA('transferencias')"><span class="icon"><svg class="ico"><use href="#i-transfer"/></svg></span> Transferencias</button>
+        <button class="sidebar-link" data-page="pagos" onclick="navegarA('pagos')"><span class="icon"><svg class="ico"><use href="#i-pay"/></svg></span> Pagos y servicios</button>
+        <button class="sidebar-link" data-page="flowinvest" onclick="navegarA('flowinvest')"><span class="icon"><svg class="ico"><use href="#i-savings"/></svg></span> Ahorro e inversión</button>
+        <button class="sidebar-link" data-page="creditos" onclick="navegarA('creditos')"><span class="icon"><svg class="ico"><use href="#i-credit"/></svg></span> Créditos</button>
+        <button class="sidebar-link" data-page="flowshield" onclick="navegarA('flowshield')"><span class="icon"><svg class="ico"><use href="#i-shield"/></svg></span> Seguros</button>
+
+        <!-- Más productos -->
+        <div class="sidebar-group">
+          <button class="sidebar-group-toggle" onclick="toggleGrupo(this)" aria-expanded="false">
+            <span class="icon"><svg class="ico"><use href="#i-grid"/></svg></span> Más productos <span class="chev">▼</span>
+          </button>
+          <div class="sidebar-submenu">
+            <button class="sidebar-link" data-page="nexusbox" onclick="navegarA('nexusbox')">Cajitas FNX</button>
+            <button class="sidebar-link" data-page="flowsave" onclick="navegarA('flowsave')">VELA / NEXT</button>
+            <button class="sidebar-link" data-page="simulador" onclick="navegarA('simulador')">Simulador de crédito</button>
+          </div>
+        </div>
       </div>
 
+      <!-- Menú emprendedor -->
       <div id="menuEmprendedorSidebar" style="display:none;">
-        <button class="sidebar-link active" data-page="dashboard" onclick="navegarA('dashboard')"><span class="icon">🏠</span> Dashboard</button>
-        <button class="sidebar-link" data-page="flowpay" onclick="navegarA('flowpay')"><span class="icon">💸</span> NEXA (Pagos)</button>
-        <button class="sidebar-link" data-page="flowcard" onclick="navegarA('flowcard')"><span class="icon">💳</span> Tarjeta FNX</button>
-        <button class="sidebar-link" data-page="flowinvest" onclick="navegarA('flowinvest')"><span class="icon">📈</span> NEXO (Inversiones)</button>
-        <button class="sidebar-link" data-page="nexusbox" onclick="navegarA('nexusbox')"><span class="icon">🎁</span> Cajitas FNX</button>
-        <button class="sidebar-link" data-page="flowsave" onclick="navegarA('flowsave')"><span class="icon">🏦</span> VELA / NEXT</button>
-        <button class="sidebar-link" data-page="flowshield" onclick="navegarA('flowshield')"><span class="icon">🛡️</span> FIN-SAFE</button>
-        <button class="sidebar-link" data-page="flowbusiness" onclick="navegarA('flowbusiness')"><span class="icon">💼</span> FIN-BIZ</button>
-        <button class="sidebar-link" data-page="flowanalytics" onclick="navegarA('flowanalytics')"><span class="icon">📊</span> FIN-360</button>
-        <button class="sidebar-link" data-page="activos" onclick="navegarA('activos')"><span class="icon">♻️</span> FINNEX Activos</button>
-        <button class="sidebar-link" data-page="creditos" onclick="navegarA('creditos')"><span class="icon">💳</span> FAMILIA NEXAR</button>
-        <button class="sidebar-link" data-page="simulador" onclick="navegarA('simulador')"><span class="icon">🧮</span> Simulador</button>
+        <button class="sidebar-link active" data-page="dashboard" onclick="navegarA('dashboard')"><span class="icon"><svg class="ico fill-active"><use href="#i-home"/></svg></span> Inicio</button>
+        <button class="sidebar-link" data-page="flowpay" onclick="navegarA('flowpay')"><span class="icon"><svg class="ico"><use href="#i-wallet"/></svg></span> Mis cuentas</button>
+        <button class="sidebar-link" data-page="flowcard" onclick="navegarA('flowcard')"><span class="icon"><svg class="ico"><use href="#i-card"/></svg></span> Tarjetas</button>
+        <button class="sidebar-link" data-page="transferencias" onclick="navegarA('transferencias')"><span class="icon"><svg class="ico"><use href="#i-transfer"/></svg></span> Transferencias</button>
+        <button class="sidebar-link" data-page="pagos" onclick="navegarA('pagos')"><span class="icon"><svg class="ico"><use href="#i-pay"/></svg></span> Pagos y servicios</button>
+        <button class="sidebar-link" data-page="flowinvest" onclick="navegarA('flowinvest')"><span class="icon"><svg class="ico"><use href="#i-savings"/></svg></span> Ahorro e inversión</button>
+        <button class="sidebar-link" data-page="creditos" onclick="navegarA('creditos')"><span class="icon"><svg class="ico"><use href="#i-credit"/></svg></span> Créditos</button>
+        <button class="sidebar-link" data-page="flowshield" onclick="navegarA('flowshield')"><span class="icon"><svg class="ico"><use href="#i-shield"/></svg></span> Seguros</button>
+
+        <!-- Más productos (incluye los de negocio) -->
+        <div class="sidebar-group">
+          <button class="sidebar-group-toggle" onclick="toggleGrupo(this)" aria-expanded="false">
+            <span class="icon"><svg class="ico"><use href="#i-grid"/></svg></span> Más productos <span class="chev">▼</span>
+          </button>
+          <div class="sidebar-submenu">
+            <button class="sidebar-link" data-page="nexusbox" onclick="navegarA('nexusbox')">Cajitas FNX</button>
+            <button class="sidebar-link" data-page="flowsave" onclick="navegarA('flowsave')">Meta</button>
+            <button class="sidebar-link" data-page="flowbusiness" onclick="navegarA('flowbusiness')">FIN-BIZ</button>
+            <button class="sidebar-link" data-page="flowanalytics" onclick="navegarA('flowanalytics')">FIN-360</button>
+            <button class="sidebar-link" data-page="activos" onclick="navegarA('activos')">FINNEX Activos</button>
+            <button class="sidebar-link" data-page="simulador" onclick="navegarA('simulador')">Simulador de crédito</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Herramientas transversales (comunes a ambos perfiles) -->
+      <div class="sidebar-divider"></div>
+      <button class="sidebar-link" data-page="finsafe" onclick="navegarA('finsafe')"><span class="icon" aria-hidden="true">🛡️</span> FIN-SAFE · Seguridad</button>
+      <button class="sidebar-link" data-page="fineasy" onclick="navegarA('fineasy')"><span class="icon" aria-hidden="true">♿</span> FIN-EASY · Accesibilidad</button>
+
+      <!-- Trámites (común a ambos perfiles) -->
+      <div class="sidebar-group">
+        <button class="sidebar-group-toggle" onclick="toggleGrupo(this)" aria-expanded="false">
+          <span class="icon"><svg class="ico"><use href="#i-doc"/></svg></span> Trámites <span class="chev">▼</span>
+        </button>
+        <div class="sidebar-submenu">
+          <button class="sidebar-link" onclick="ejecutarTramite('certificacion')">Certificación bancaria</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('extracto')">Extractos de cuenta</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('congelar')">Congelar tarjeta</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('reposicion')">Reposición de tarjeta</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('credito')">Solicitar crédito NEXAR</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('simulador')">Simular un crédito</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('pazysalvo')">Paz y salvo</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('cdt')">Abrir un CDT</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('meta')">Crear meta de ahorro</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('cajita')">Crear Cajita FNX</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('datos')">Actualizar datos</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('verificacion')">Verificación biométrica</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('clave')">Cambiar tu clave</button>
+          <button class="sidebar-link" onclick="ejecutarTramite('queja')">Radicar queja o reclamo</button>
+        </div>
       </div>
 
       <div class="sidebar-divider"></div>
-      
-      <button class="sidebar-link" data-page="perfil" onclick="navegarA('perfil')"><span class="icon">⚙️</span> Configuración</button>
-      <button class="sidebar-link" data-page="verificacion" onclick="navegarA('verificacion')"><span class="icon">✓</span> Verificación</button>
-      <button class="sidebar-link" data-page="notificaciones" onclick="navegarA('notificaciones')"><span class="icon">🔔</span> Notificaciones</button>
-      <button class="sidebar-link" data-page="ayuda" onclick="navegarA('ayuda')"><span class="icon">❓</span> Centro de Ayuda</button>
-      <button class="sidebar-link logout-btn" onclick="cerrarSesion()"><span class="icon">🚪</span> Cerrar Sesión</button>
-    </div>
+
+      <button class="sidebar-link" data-page="perfil" onclick="navegarA('perfil')"><span class="icon"><svg class="ico"><use href="#i-gear"/></svg></span> Configuración</button>
+      <button class="sidebar-link logout-btn" onclick="cerrarSesion()"><span class="icon"><svg class="ico"><use href="#i-logout"/></svg></span> Cerrar sesión</button>
+    </nav>
   </aside>
 
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
   <!-- CONTENIDO PRINCIPAL -->
-  <main class="app-main">
+  <main class="app-main" id="mainContent">
+
+    <!-- Barra superior: buscador, tema, notificaciones y usuario -->
     <header class="app-topbar-new">
       <div class="topbar-left">
-        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
-        <h1 class="topbar-title" id="pageTitle">Overview</h1>
-      </div>
-      
-      <div class="topbar-right">
-        <div class="search-bar">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Abrir menú">☰</button>
+        <h1 class="topbar-title" id="pageTitle">Inicio</h1>
+        <label class="search-bar">
           <span>🔍</span>
-          <input type="text" placeholder="Buscar en FINNEX...">
-        </div>
-        <button class="theme-toggle-btn" onclick="toggleTema()">🌙</button>
-        <button class="notification-btn" onclick="navegarA('notificaciones')">🔔</button>
+          <input type="search" id="buscadorGlobal" placeholder="Buscar en el banco..." aria-label="Buscar en el banco" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="topbar-right">
+        <button class="theme-toggle-btn" onclick="toggleTema()" aria-label="Cambiar tema">🌙</button>
+        <button class="notification-btn" onclick="navegarA('notificaciones')" aria-label="Notificaciones">🔔</button>
         <div class="user-profile-top" onclick="navegarA('perfil')">
           <div class="avatar-small" id="topAvatar">👤</div>
+          <span class="user-name" id="topNombre">Mi cuenta</span>
+          <span class="user-caret">▾</span>
         </div>
       </div>
     </header>
 
-    <div class="page-content" id="pageContent">
+    <div class="page-content" id="pageContent" tabindex="-1" aria-live="polite" aria-busy="false">
       <div class="loading-spinner"></div>
     </div>
   </main>
 
-  <!-- FAB CHAT CON EL ROBOT (Arreglado sin fondo) -->
-  <button class="chat-fab" id="chatFab" onclick="toggleChat()" aria-label="Chat con Luci" style="background: transparent !important; border: none !important; box-shadow: none !important; padding: 0;">
-    <img src="robot.png" alt="Luci" style="width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 15px rgba(212, 175, 55, 0.4));">
+  <!-- CHAT CON LUCI -->
+  <button class="chat-fab" id="chatFab" onclick="toggleChat()" aria-label="Chat con Luci">
+    <img src="robot.png" alt="Luci">
   </button>
 
-  <!-- BOTÓN DE SOPORTE (WhatsApp) -->
-  <a href="https://wa.me/573000000000?text=Hola,%20necesito%20ayuda%20con%20mi%20cuenta%20FINNEX" target="_blank" class="support-fab" title="Soporte por WhatsApp">
-    <svg viewBox="0 0 24 24" width="32" height="32" fill="#FFFFFF">
-      <path d="M12.031 2c-5.523 0-10 4.477-10 10 0 1.752.455 3.428 1.303 4.908l-1.381 5.033 5.164-1.354c1.432.783 3.075 1.228 4.914 1.228 5.523 0 10-4.477 10-10s-4.477-10-10-10zm5.354 14.16c-.235.662-1.368 1.244-1.89 1.29-.475.042-1.023.118-1.874-.225-.514-.208-1.146-.475-1.87-.912-3.302-1.992-3.834-5.234-3.834-5.424 0-.19.143-.99.598-1.464.177-.184.384-.276.576-.276.192 0 .384.008.552.016.18.008.422-.07.661.504.247.593.851 2.077.925 2.226.074.149.123.322.025.514-.099.192-.148.31-.296.479-.149.169-.312.377-.446.506-.148.144-.304.3-.131.601.173.301.769 1.267 1.65 2.053 1.137 1.015 1.962 1.31 2.24 1.445.278.135.44.118.604-.07.164-.188.709-.826.898-1.108.189-.282.378-.235.64-.141.262.094 1.662.784 1.949.927.287.143.478.212.547.334.069.121.069.698-.166 1.36z"></path>
+  <!-- SOPORTE WHATSAPP -->
+  <a href="https://wa.me/573226362124?text=Hola,%20necesito%20ayuda%20con%20mi%20cuenta%20FINNEX" target="_blank" rel="noopener" class="support-fab" title="Soporte por WhatsApp" aria-label="Soporte por WhatsApp">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="#FFFFFF">
+      <path d="M12.031 2c-5.523 0-10 4.477-10 10 0 1.752.455 3.428 1.303 4.908l-1.381 5.033 5.164-1.354c1.432.783 3.075 1.228 4.914 1.228 5.523 0 10-4.477 10-10s-4.477-10-10-10zm5.354 14.16c-.235.662-1.368 1.244-1.89 1.29-.475.042-1.023.118-1.874-.225-.514-.208-1.146-.475-1.87-.912-3.302-1.992-3.834-5.234-3.834-5.424 0-.19.143-.99.598-1.464.177-.184.384-.276.576-.276.192 0 .384.008.552.016.18.008.422-.07.661.504.247.593.851 2.077.925 2.226.074.149.123.322.025.514-.099.192-.148.31-.296.479-.149.169-.312.377-.446.506-.148.144-.304.3-.131.601.173.301.769 1.267 1.65 2.053 1.137 1.015 1.962 1.31 2.24 1.445.278.135.44.118.604-.07.164-.188.709-.826.898-1.108.189-.282.378-.235.64-.141.262.094 1.662.784 1.949.927.287.143.478.212.547.334.069.121.069.698-.166 1.36z"/>
     </svg>
   </a>
 
-  <!-- CHAT WINDOW -->
+  <!-- VENTANA DEL CHAT -->
   <div class="chat-window" id="chatWindow">
     <div class="chat-header">
       <div class="chat-header-info">
@@ -141,7 +211,7 @@
       </div>
       <div style="display:flex; align-items:center; gap:4px;">
         <button class="chat-voice-toggle" id="chatVozBtn" onclick="toggleVozLuci()" title="Respuestas en voz: desactivadas" aria-label="Activar o desactivar respuestas en voz">🔇</button>
-        <button class="chat-close" onclick="toggleChat()">×</button>
+        <button class="chat-close" onclick="toggleChat()" aria-label="Cerrar chat">×</button>
       </div>
     </div>
     <div class="chat-messages" id="chatMessages">
@@ -150,9 +220,28 @@
     <div class="chat-input-wrapper">
       <button class="chat-mic" id="chatMicBtn" onclick="escucharLuci()" title="Hablar con Luci" aria-label="Hablar con Luci">🎙</button>
       <input class="chat-input" id="chatInput" placeholder="Escribe o habla con Luci..." onkeypress="if(event.key==='Enter') enviarChat()">
-      <button class="chat-send" onclick="enviarChat()">➤</button>
+      <button class="chat-send" onclick="enviarChat()" aria-label="Enviar">➤</button>
     </div>
   </div>
+
+  <script>
+    // Abre o cierra un grupo del menú (Más productos, Trámites)
+    function toggleGrupo(btn) {
+      const grupo = btn.parentElement;
+      const abierto = grupo.classList.toggle('open');
+      btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+    }
+
+    // Buscador de la barra superior: Enter abre la primera opción del menú que coincida
+    document.getElementById('buscadorGlobal').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      const q = this.value.trim().toLowerCase();
+      if (!q) return;
+      const hit = Array.from(document.querySelectorAll('.sidebar-link[data-page]'))
+        .find(function (b) { return b.offsetParent !== null && b.textContent.toLowerCase().includes(q); });
+      if (hit) { navegarA(hit.dataset.page); this.value = ''; this.blur(); }
+    });
+  </script>
 
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
